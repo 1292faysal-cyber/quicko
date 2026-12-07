@@ -38,3 +38,14 @@
 .hero-trust{margin-top:5px;padding-top:4px;border-top:1px solid #e7f0ee;color:#537b7c;font-size:7px!important;line-height:1.1}
 .hero-trust b{display:inline-grid;place-items:center;width:13px;height:13px;margin-right:3px;border-radius:50%;background:var(--mint);color:#147d6a;font-size:8px}
 @media(max-width:650px){.hero-product-grid{padding-top:25px}.hero-mini-card img{height:43px}.hero-mini-copy{padding:3px 4px 4px}.hero-mini-copy strong,.hero-mini-copy span{font-size:7px}.hero-trust{font-size:6px!important;margin-top:3px;padding-top:3px}.hero-trust b{width:11px;height:11px;font-size:7px}}
+/* Trust options live inside hero, directly beside the image grid */
+.hero{display:grid;grid-template-columns:35% 40% 25%;align-items:stretch}
+.hero-copy{margin-left:0;max-width:none;align-self:center}
+.hero-art{position:relative;left:auto;right:auto;width:auto;min-width:0;height:auto;min-height:218px}
+.hero-trust-rail{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px 14px 14px 8px;background:#ffffff75}
+.hero-trust-rail>div{display:flex;align-items:center;gap:6px;border:1px solid #e2e9ee;background:#fff;border-radius:8px;padding:7px 6px;min-height:35px}
+.hero-trust-rail strong,.hero-trust-rail small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-trust-rail strong{font-size:9px}.hero-trust-rail small{font-size:7px;color:var(--muted);margin-top:2px}
+.hero-trust-rail .trust-icon{height:21px;width:21px;flex:0 0 21px;font-size:10px}
+@media(max-width:900px){.hero{grid-template-columns:38% 39% 23%}.hero-trust-rail{padding-left:5px;padding-right:6px}.hero-trust-rail>div{padding:6px 4px}.hero-trust-rail strong{font-size:8px}.hero-trust-rail small{font-size:6px}}
+@media(max-width:650px){.hero{display:grid;grid-template-columns:56% 44%;min-height:250px}.hero-copy{grid-column:1;grid-row:1;padding:15px 4%}.hero-art{grid-column:2;grid-row:1;min-height:250px;padding:22px 10px}.hero-trust-rail{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 8px;background:#ffffff90}.hero-trust-rail>div{min-width:0;padding:5px 3px;gap:3px}.hero-trust-rail .trust-icon{height:18px;width:18px;flex-basis:18px;font-size:9px}.hero-trust-rail strong{font-size:7px}.hero-trust-rail small{display:none}}
