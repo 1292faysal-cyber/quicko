@@ -31,3 +31,10 @@
 .category-section,.products-section{padding-top:10px}
 @media(max-width:900px){.hero-art{left:0;right:auto;width:42%;min-width:250px}.hero-copy{margin-left:39%;max-width:59%;padding-left:1%}.trust-strip{max-width:230px;margin-right:16px}}
 @media(max-width:650px){.hero{min-height:250px}.hero-art{left:auto;right:0;width:45%;min-width:0}.hero-copy{margin-left:0;max-width:56%;padding-left:4%}.language-switch button{padding:4px 6px}.trust-strip{max-width:100%;margin:9px 16px 0}.category-section,.products-section{padding-top:14px}}
+/* Product tiles and trust labels are one compact hero unit */
+.hero-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-content:center}
+.hero-mini-copy{padding:4px 6px 5px}
+.hero-mini-copy strong,.hero-mini-copy span,.hero-mini-copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-trust{margin-top:5px;padding-top:4px;border-top:1px solid #e7f0ee;color:#537b7c;font-size:7px!important;line-height:1.1}
+.hero-trust b{display:inline-grid;place-items:center;width:13px;height:13px;margin-right:3px;border-radius:50%;background:var(--mint);color:#147d6a;font-size:8px}
+@media(max-width:650px){.hero-product-grid{padding-top:25px}.hero-mini-card img{height:43px}.hero-mini-copy{padding:3px 4px 4px}.hero-mini-copy strong,.hero-mini-copy span{font-size:7px}.hero-trust{font-size:6px!important;margin-top:3px;padding-top:3px}.hero-trust b{width:11px;height:11px;font-size:7px}}
