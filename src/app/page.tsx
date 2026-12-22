@@ -57,7 +57,7 @@ export default function Home() {
   return <div className="luxury-store">
     <header className="luxury-header">
       <div className="luxury-header-main">
-        <Link className="luxury-brand" href="/"><span>quick</span>bd.com</Link>
+        <Link className="luxury-brand" href="/"><span>Quicko</span> BD.com</Link>
         <div className="luxury-search"><span>⌕</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder={isBn ? "পণ্য, ব্র্যান্ড খুঁজুন..." : "Search products, brands..."} /><button onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>{isBn ? "খুঁজুন" : "Search"}</button></div>
         <div className="luxury-actions">
           <div className="language-switch" aria-label="Language selector"><button className={isBn ? "active" : ""} onClick={() => setLang("bn")}>বাংলা</button><button className={!isBn ? "active" : ""} onClick={() => setLang("en")}>EN</button></div>
