@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase-browser";
 
-type Profile = { full_name: string | null; phone: string | null; created_at: string };
+type Profile = { full_name: string | null; phone: string | null; role: "customer" | "admin"; created_at: string };
 type Order = { id: string; order_number: string; total_bdt: number; payment_method: string; payment_status: string; order_status: string; tracking_number: string | null; courier_name: string | null; created_at: string };
 const money = (n: number) => "৳" + Number(n || 0).toLocaleString("en-BD");
 const paymentLabel: Record<string, string> = { cod: "Cash on Delivery", bkash: "bKash", nagad: "Nagad", bank: "Bank Account" };
@@ -20,10 +20,10 @@ export default function Profile() {
   useEffect(() => {
     (async () => {
       const { data: { user: current } } = await supabase.auth.getUser();
-      if (!current) { window.location.href = "/login"; return; }
+      if (!current) { setBusy(false); return; }
       setUser(current);
       const [p, o] = await Promise.all([
-        supabase.from("profiles").select("full_name,phone,created_at").eq("id", current.id).maybeSingle(),
+        supabase.from("profiles").select("full_name,phone,role,created_at").eq("id", current.id).maybeSingle(),
         supabase.from("orders").select("id,order_number,total_bdt,payment_method,payment_status,order_status,tracking_number,courier_name,created_at").eq("customer_id", current.id).order("created_at", { ascending: false }),
       ]);
       if (p.error || o.error) setMessage("তথ্য লোড করা যায়নি। আবার চেষ্টা করুন।");
@@ -33,12 +33,12 @@ export default function Profile() {
 
   async function signOut() { await supabase.auth.signOut(); window.location.href = "/"; }
   if (busy) return <main className="profile-page"><div className="profile-shell"><p>Profile লোড হচ্ছে...</p></div></main>;
-  if (!user) return null;
+  if (!user) return <main className="profile-page"><div className="profile-shell"><header className="profile-top"><Link href="/" className="profile-brand"><span>Quicko</span> BD.com</Link><div className="profile-auth-links"><Link href="/login">Login</Link><Link href="/login?mode=register" className="profile-register">New Registration</Link></div></header><section className="profile-guest"><span className="profile-eyebrow">QUICKO BD.COM ACCOUNT</span><h1>আপনার shopping profile তৈরি করুন</h1><p>Order history, payment status এবং delivery tracking এক জায়গায় দেখতে Login করুন অথবা নতুন account খুলুন।</p><div><Link href="/login" className="profile-primary">Login করুন</Link><Link href="/login?mode=register" className="profile-secondary">New Registration</Link></div></section></div></main>;
 
   return <main className="profile-page">
     <div className="profile-shell">
-      <header className="profile-top"><Link href="/" className="profile-brand"><span>Quicko</span> BD.com</Link><Link href="/" className="profile-back">← দোকানে ফিরুন</Link></header>
-      <section className="profile-hero"><div className="profile-avatar">{(profile?.full_name || user.email || "Q").slice(0, 1).toUpperCase()}</div><div><span className="profile-eyebrow">MY ACCOUNT</span><h1>{profile?.full_name || "Quicko customer"}</h1><p>{user.email || user.phone || "আপনার Quicko account"}</p></div><button className="profile-logout" onClick={signOut}>লগআউট</button></section>
+      <header className="profile-top"><Link href="/" className="profile-brand"><span>Quicko</span> BD.com</Link><div className="profile-top-actions">{profile?.role === "admin" && <Link href="/admin" className="profile-admin-link">Admin Panel</Link>}<Link href="/" className="profile-back">← দোকানে ফিরুন</Link></div></header>
+      <section className="profile-hero"><div className="profile-avatar">{(profile?.full_name || user.email || "Q").slice(0, 1).toUpperCase()}</div><div><span className="profile-eyebrow">{profile?.role === "admin" ? "ADMIN ACCOUNT" : "MY ACCOUNT"}</span><h1>{profile?.full_name || "Quicko customer"}</h1><p>{user.email || user.phone || "আপনার Quicko account"}</p></div><button className="profile-logout" onClick={signOut}>লগআউট</button></section>
       {message && <div className="profile-message">{message}</div>}
       <div className="profile-grid">
         <section className="profile-card"><div className="profile-card-title"><span>ACCOUNT DETAILS</span><b>আপনার তথ্য</b></div><div className="profile-details"><div><small>নাম</small><strong>{profile?.full_name || "—"}</strong></div><div><small>Email</small><strong>{user.email || "—"}</strong></div><div><small>মোবাইল</small><strong>{profile?.phone || user.phone || "—"}</strong></div><div><small>সদস্য হয়েছেন</small><strong>{profile?.created_at ? new Date(profile.created_at).toLocaleDateString("bn-BD") : "—"}</strong></div></div></section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase-browser";
 
@@ -16,6 +16,10 @@ export default function Login() {
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "register") setAction("register");
+  }, []);
 
   const fail = (error: unknown) => {
     const text = error && typeof error === "object" && "message" in error
