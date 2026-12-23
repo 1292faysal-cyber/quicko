@@ -2,7 +2,7 @@
 create extension if not exists pgcrypto;
 create type public.app_role as enum ('customer','admin');
 create type public.order_status as enum ('pending','confirmed','processing','shipped','delivered','cancelled','returned');
-create type public.payment_method as enum ('cod','online');
+create type public.payment_method as enum ('cod','bkash','nagad','bank');
 create type public.payment_status as enum ('pending','paid','failed','refunded');
 create type public.delivery_method as enum ('own_team','courier');
 create table public.profiles(id uuid primary key references auth.users(id) on delete cascade, full_name text, phone text, role public.app_role not null default 'customer', created_at timestamptz not null default now(), updated_at timestamptz not null default now());
@@ -10,7 +10,7 @@ create table public.categories(id uuid primary key default gen_random_uuid(),nam
 create table public.products(id uuid primary key default gen_random_uuid(),category_id uuid references public.categories(id) on delete set null,name text not null,slug text not null unique,description text not null default '',image_urls text[] not null default '{}',price_bdt integer not null check(price_bdt>=0),compare_at_price_bdt integer check(compare_at_price_bdt is null or compare_at_price_bdt>=price_bdt),stock_quantity integer not null default 0 check(stock_quantity>=0),sku text unique,is_active boolean not null default true,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
 create table public.store_settings(id boolean primary key default true check(id=true),store_name text not null default 'Quicko.com',currency text not null default 'BDT' check(currency='BDT'),delivery_fee_bdt integer not null default 60 check(delivery_fee_bdt>=0),free_delivery_threshold_bdt integer check(free_delivery_threshold_bdt is null or free_delivery_threshold_bdt>=0),support_phone text,support_email text,updated_at timestamptz not null default now());
 insert into public.store_settings(id) values(true) on conflict(id) do nothing;
-create table public.orders(id uuid primary key default gen_random_uuid(),order_number text not null unique default ('QK-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,10))),customer_id uuid not null references auth.users(id),customer_name text not null,customer_phone text not null,shipping_address text not null,shipping_district text not null,shipping_postcode text,subtotal_bdt integer not null check(subtotal_bdt>=0),delivery_fee_bdt integer not null check(delivery_fee_bdt>=0),total_bdt integer not null check(total_bdt=subtotal_bdt+delivery_fee_bdt),payment_method public.payment_method not null,payment_status public.payment_status not null default 'pending',order_status public.order_status not null default 'pending',delivery_method public.delivery_method,courier_name text,tracking_number text,customer_note text,gateway_transaction_id text,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table public.orders(id uuid primary key default gen_random_uuid(),order_number text not null unique default ('QK-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,10))),customer_id uuid references auth.users(id),customer_name text not null,customer_phone text not null,shipping_address text not null,shipping_district text not null,shipping_postcode text,subtotal_bdt integer not null check(subtotal_bdt>=0),delivery_fee_bdt integer not null check(delivery_fee_bdt>=0),total_bdt integer not null check(total_bdt=subtotal_bdt+delivery_fee_bdt),payment_method public.payment_method not null,payment_status public.payment_status not null default 'pending',order_status public.order_status not null default 'pending',delivery_method public.delivery_method,courier_name text,tracking_number text,customer_note text,gateway_transaction_id text,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
 create table public.order_items(id uuid primary key default gen_random_uuid(),order_id uuid not null references public.orders(id) on delete cascade,product_id uuid references public.products(id) on delete set null,product_name text not null,unit_price_bdt integer not null check(unit_price_bdt>=0),quantity integer not null check(quantity>0),line_total_bdt integer generated always as(unit_price_bdt*quantity) stored);
 create index products_active_idx on public.products(is_active,created_at desc);
 create index orders_customer_idx on public.orders(customer_id,created_at desc);
@@ -38,8 +38,7 @@ create or replace function public.place_order(p_items jsonb,p_customer_name text
 returns table(order_id uuid,order_number text,total_bdt integer) language plpgsql security definer set search_path='' as $$
 declare v_uid uuid:=auth.uid(); v_item jsonb; v_product public.products%rowtype; v_qty integer; v_subtotal integer:=0; v_delivery integer:=0; v_order public.orders%rowtype; v_count integer:=0;
 begin
- if v_uid is null then raise exception 'Authentication required'; end if;
- if p_payment_method not in ('cod','online') then raise exception 'Invalid payment method'; end if;
+ if p_payment_method not in ('cod','bkash','nagad','bank') then raise exception 'Invalid payment method'; end if;
  if p_customer_name is null or length(trim(p_customer_name))<2 then raise exception 'Valid customer name required'; end if;
  if p_customer_phone is null or length(trim(p_customer_phone))<8 then raise exception 'Valid phone required'; end if;
  if p_shipping_address is null or length(trim(p_shipping_address))<5 then raise exception 'Valid address required'; end if;
@@ -66,5 +65,5 @@ begin
  end loop;
  return query select v_order.id,v_order.order_number,v_order.total_bdt;
 end; $$;
-revoke all on function public.place_order(jsonb,text,text,text,text,text,public.payment_method,text) from public,anon;
-grant execute on function public.place_order(jsonb,text,text,text,text,text,public.payment_method,text) to authenticated;
+revoke all on function public.place_order(jsonb,text,text,text,text,text,public.payment_method,text) from public;
+grant execute on function public.place_order(jsonb,text,text,text,text,text,public.payment_method,text) to anon,authenticated;
