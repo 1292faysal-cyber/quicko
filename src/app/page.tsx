@@ -61,7 +61,7 @@ export default function Home() {
         <div className="luxury-search"><span>⌕</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder={isBn ? "পণ্য, ব্র্যান্ড খুঁজুন..." : "Search products, brands..."} /><button onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>{isBn ? "খুঁজুন" : "Search"}</button></div>
         <div className="luxury-actions">
           <div className="language-switch" aria-label="Language selector"><button className={isBn ? "active" : ""} onClick={() => setLang("bn")}>বাংলা</button><button className={!isBn ? "active" : ""} onClick={() => setLang("en")}>EN</button></div>
-          <Link href={user ? "/admin" : "/login"} className="luxury-account"><span>♙</span><small>{user ? (isBn ? "অ্যাকাউন্ট" : "Account") : (isBn ? "লগইন" : "Login")}</small></Link>
+          <Link href={user ? "/profile" : "/login"} className="luxury-account"><span>♙</span><small>{user ? (isBn ? "প্রোফাইল" : "Profile") : (isBn ? "লগইন" : "Login")}</small></Link>
           <button className="luxury-cart" onClick={() => setShowCart(true)}><span>▱</span><b>{cart.reduce((s, i) => s + i.quantity, 0)}</b></button>
         </div>
       </div>
