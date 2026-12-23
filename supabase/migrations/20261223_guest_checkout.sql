@@ -2,6 +2,7 @@
 -- Run this once in Supabase SQL Editor before deploying the frontend.
 
 alter type public.payment_method rename to payment_method_legacy;
+drop function if exists public.place_order(jsonb,text,text,text,text,text,public.payment_method_legacy,text);
 create type public.payment_method as enum ('cod','bkash','nagad','bank');
 alter table public.orders alter column payment_method drop default;
 alter table public.orders alter column payment_method type public.payment_method using case when payment_method::text = 'cod' then 'cod'::public.payment_method else 'bank'::public.payment_method end;
