@@ -37,7 +37,7 @@ export default function Profile() {
 
   return <main className="profile-page">
     <div className="profile-shell">
-      <header className="profile-top"><Link href="/" className="profile-brand"><span>Quicko</span> BD.com</Link><div className="profile-top-actions">{profile?.role === "admin" && <Link href="/admin" className="profile-admin-link">Admin Panel</Link>}<Link href="/" className="profile-back">← দোকানে ফিরুন</Link></div></header>
+      <header className="profile-top"><Link href="/" className="profile-brand"><span>Quicko</span> BD.com</Link><div className="profile-top-actions"><span className="profile-current">PROFILE</span>{profile?.role === "admin" && <Link href="/admin" className="profile-admin-link">Admin Panel</Link>}<Link href="/" className="profile-back">← দোকানে ফিরুন</Link></div></header>
       <section className="profile-hero"><div className="profile-avatar">{(profile?.full_name || user.email || "Q").slice(0, 1).toUpperCase()}</div><div><span className="profile-eyebrow">{profile?.role === "admin" ? "ADMIN ACCOUNT" : "MY ACCOUNT"}</span><h1>{profile?.full_name || "Quicko customer"}</h1><p>{user.email || user.phone || "আপনার Quicko account"}</p></div><button className="profile-logout" onClick={signOut}>লগআউট</button></section>
       {message && <div className="profile-message">{message}</div>}
       <div className="profile-grid">
