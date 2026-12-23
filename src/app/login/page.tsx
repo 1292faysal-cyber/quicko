@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase-browser";
 
 export default function Login() {
-  const supabase = createClient();
+  const supabase = useMemo(() => { try { return createClient(); } catch { return null; } }, []);
   const [mode, setMode] = useState<"email" | "phone">("email");
   const [action, setAction] = useState<"login" | "register">("login");
   const [fullName, setFullName] = useState("");
@@ -30,6 +30,7 @@ export default function Login() {
 
   async function signInWithGoogle() {
     setMessage("");
+    if (!supabase) { setMessage("Login service এখন সাময়িকভাবে unavailable। পরে আবার চেষ্টা করুন।"); return; }
     setBusy(true);
     try {
       const { error } = await supabase.auth.signInWithOAuth({
@@ -46,6 +47,7 @@ export default function Login() {
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setMessage("");
+    if (!supabase) { setMessage("Login service এখন সাময়িকভাবে unavailable। পরে আবার চেষ্টা করুন।"); return; }
     setBusy(true);
     try {
       if (mode === "email") {

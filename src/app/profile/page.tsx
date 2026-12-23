@@ -10,7 +10,7 @@ const money = (n: number) => "৳" + Number(n || 0).toLocaleString("en-BD");
 const paymentLabel: Record<string, string> = { cod: "Cash on Delivery", bkash: "bKash", nagad: "Nagad", bank: "Bank Account" };
 
 export default function Profile() {
-  const supabase = useMemo(() => createClient(), []);
+  const supabase = useMemo(() => { try { return createClient(); } catch { return null; } }, []);
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -19,6 +19,7 @@ export default function Profile() {
 
   useEffect(() => {
     (async () => {
+      if (!supabase) { setMessage("Profile service এখন সাময়িকভাবে unavailable। পরে আবার চেষ্টা করুন।"); setBusy(false); return; }
       const { data: { user: current } } = await supabase.auth.getUser();
       if (!current) { setBusy(false); return; }
       setUser(current);
@@ -31,7 +32,7 @@ export default function Profile() {
     })();
   }, [supabase]);
 
-  async function signOut() { await supabase.auth.signOut(); window.location.href = "/"; }
+  async function signOut() { if (supabase) await supabase.auth.signOut(); window.location.href = "/"; }
   if (busy) return <main className="profile-page"><div className="profile-shell"><p>Profile লোড হচ্ছে...</p></div></main>;
   if (!user) return <main className="profile-page"><div className="profile-shell"><header className="profile-top"><Link href="/" className="profile-brand"><span>Quicko</span> BD.com</Link><div className="profile-auth-links"><Link href="/login">Login</Link><Link href="/login?mode=register" className="profile-register">New Registration</Link></div></header><section className="profile-guest"><span className="profile-eyebrow">QUICKO BD.COM ACCOUNT</span><h1>আপনার shopping profile তৈরি করুন</h1><p>Order history, payment status এবং delivery tracking এক জায়গায় দেখতে Login করুন অথবা নতুন account খুলুন।</p><div><Link href="/login" className="profile-primary">Login করুন</Link><Link href="/login?mode=register" className="profile-secondary">New Registration</Link></div></section></div></main>;
 
