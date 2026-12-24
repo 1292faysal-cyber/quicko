@@ -62,10 +62,16 @@ export default function Login() {
             options: { data: { full_name: fullName.trim() } },
           });
           if (error) throw error;
-          if (data.session) {
+          if (data.session && data.user) {
+            const { error: profileError } = await supabase.from("profiles").update({
+              full_name: fullName.trim(),
+              phone: phone.trim(),
+              updated_at: new Date().toISOString(),
+            }).eq("id", data.user.id);
+            if (profileError) throw profileError;
             window.location.href = "/";
           } else {
-            setMessage("অ্যাকাউন্ট তৈরি হয়েছে। আপনার email inbox থেকে confirmation link খুলে লগইন করুন।");
+            setMessage("অ্যাকাউন্ট তৈরি করা যাচ্ছে না। Supabase Auth settings আবার পরীক্ষা করুন।");
             setAction("login");
           }
         }
@@ -145,6 +151,9 @@ export default function Login() {
           <form onSubmit={submit} className="auth-form">
             {mode === "email" && action === "register" && (
               <label className="auth-field"><span>Full name</span><input required value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your full name" /></label>
+            )}
+            {mode === "email" && action === "register" && (
+              <label className="auth-field"><span>Mobile number</span><input required type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="01XXXXXXXXX" /></label>
             )}
             <label className="auth-field"><span>{mode === "email" ? "Email address" : "Mobile number"}</span><input required type={mode === "email" ? "email" : "tel"} value={mode === "email" ? email : phone} onChange={e => mode === "email" ? setEmail(e.target.value) : setPhone(e.target.value)} placeholder={mode === "email" ? "you@example.com" : "01XXXXXXXXX"} /></label>
             {mode === "email" && <label className="auth-field"><span>Password {action === "login" && <button type="button" className="forgot-link">Forgot?</button>}</span><input required minLength={6} type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" /></label>}
