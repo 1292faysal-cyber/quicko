@@ -45,7 +45,12 @@ export default function Home() {
         supabase.auth.getUser(),
       ]);
       if (!alive) return;
-      if (p.error) setMessage("পণ্য লোড করা যায়নি। Supabase schema ও RLS সেটআপ পরীক্ষা করুন।"); else setProducts((p.data || []) as Product[]);
+      if (p.error) {
+        // Keep the live shop usable while the optional size migration is pending.
+        const legacy = await supabase.from("products").select("id,name,description,price_bdt,compare_at_price_bdt,stock_quantity,image_urls,category_id").eq("is_active", true).order("created_at", { ascending: false });
+        if (legacy.error) setMessage("পণ্য লোড করা যায়নি। Supabase schema ও RLS সেটআপ পরীক্ষা করুন।");
+        else setProducts((legacy.data || []) as Product[]);
+      } else setProducts((p.data || []) as Product[]);
       setCategories(c.data || []); if (s.data) setSettings(s.data as any); setUser(u.data.user || null); setBusy(false);
     })();
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
