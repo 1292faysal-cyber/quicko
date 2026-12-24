@@ -79,3 +79,6 @@
 .profile-current{font-size:9px;letter-spacing:.16em;color:#a17c25;font-weight:700;padding-right:4px}
 
 /* fresh deployment stylesheet marker */
+
+/* Product size options */
+.product-size-select{width:100%;margin:4px 0 8px;border:1px solid #d9c98f;background:#fffdf5;color:#6f551c;border-radius:4px;padding:7px 8px;font-size:10px;outline:0}.product-size-select:focus{border-color:#b98c2b;box-shadow:0 0 0 2px #d6ad431c}.cart-item-size{display:block;color:#9b7621;font-size:10px;margin-top:4px}.cart-item-size+span{margin-top:4px}
